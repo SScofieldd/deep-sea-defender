@@ -241,7 +241,6 @@ func fire() -> void:
 	var before:=shots_fired
 	super.fire()
 	if shots_fired>before:
-		energy=minf(100.0,energy+5.0)
 		cooldown=3.8
 
 func tick_missile(delta: float) -> void:
@@ -398,11 +397,11 @@ func update_hud() -> void:
 	if stage==2:
 		boss_label.text="PHASE %s | %ds" % [PHASE_NAMES[phase],roundi(battle_seconds)]
 		if message_time<=0.0 and is_robot and transform_amount>=0.94 and not (strike_player and strike_clock>=1.0 and strike_clock<2.65):
-			prompt.text="Hold F: missile (15 energy). Longer reload. Dodge raised tentacles."
+			prompt.text="Hold F: missile (20 energy). Longer reload. Dodge raised tentacles."
 	elif stage==3 and gate_unlocked:
 		boss_label.text="ENGINEERING CLEARANCE / 10 OF 10"
 		status.text="PROCEED TO LEVEL 02"
-		var goal:=Vector3(GATE_X,4.0,GATE_Z+2.0)
+		var goal:=Vector3(GATE_X,4.0,GATE_Z-1.0)
 		var direction:=goal-player.position
 		var bearing:=wrapf(rad_to_deg(atan2(-direction.x,-direction.z)-heading),-180.0,180.0)
 		target_text.text="GATE %d m | %d° %s" % [roundi(direction.length()),roundi(absf(bearing)),"LEFT" if bearing>0.0 else "RIGHT"]
@@ -430,7 +429,7 @@ func _ready() -> void:
 		phase=0
 		animate_rig()
 		fire()
-		assert(shot_active and is_equal_approx(energy,85.0) and is_equal_approx(cooldown,3.8))
+		assert(shot_active and is_equal_approx(energy,80.0) and is_equal_approx(cooldown,3.8))
 		for i in range(120):
 			tick_missile(1.0/60.0)
 			if not shot_active: break
