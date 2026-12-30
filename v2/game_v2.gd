@@ -467,3 +467,29 @@ func update_hud() -> void:
 			prompt.text="SLAM TARGET LOCKED — MOVE SIDEWAYS OR ASCEND!"
 		elif is_robot:
 			prompt.text="Hold F to fire energy bolts. Watch the raised tentacle; dodge its marked strike."
+
+func _ready() -> void:
+	super._ready()
+	if "--smoke-test" in OS.get_cmdline_user_args():
+		assert(moving_parts.size() >= 12)
+		assert(rotors.size() == 4)
+		assert(arms.size() == 8)
+		stage=2
+		enemy_hp=100.0
+		health=100.0
+		is_robot=false
+		strike_player=true
+		strike_target=player.position
+		strike_clock=2.64
+		strike_landed=false
+		update_creature(0.02)
+		assert(is_equal_approx(health,78.0))
+		strike_target=player.position+Vector3(8,0,0)
+		strike_clock=2.64
+		strike_landed=false
+		update_creature(0.02)
+		assert(is_equal_approx(health,78.0))
+		transform_amount=0.5
+		animate_rig()
+		assert(not rov.visible and not robot.visible and rig.visible)
+		print("V2 SMOKE TEST OK: rig, strike and dodge")
