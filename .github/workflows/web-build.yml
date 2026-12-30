@@ -1,6 +1,11 @@
 name: Build and Deploy Godot Web
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - DeepSeaDefender_V1_Pages_Ready.zip
+      - .github/workflows/web-build.yml
 permissions:
   contents: read
   pages: write
@@ -15,6 +20,12 @@ jobs:
       GODOT_VERSION: 4.4.1
     steps:
       - uses: actions/checkout@v4
+      - name: Extract uploaded Godot project
+        run: |
+          mkdir -p game
+          unzip -q DeepSeaDefender_V1_Pages_Ready.zip -d game
+          test -s game/project.godot
+          test -s game/scripts/game.gd
       - name: Install Godot and matching export templates
         shell: bash
         run: |
@@ -29,26 +40,31 @@ jobs:
           cp /tmp/godot-templates/templates/web_* "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
           godot --version
       - name: Import and parse project
-        run: godot --headless --path . --editor --import
+        run: godot --headless --path game --editor --import
       - name: Run combat and repair smoke test
         run: |
           set -o pipefail
-          timeout 60 godot --headless --path . -- --smoke-test 2>&1 | tee /tmp/smoke.log
+          timeout 60 godot --headless --path game -- --smoke-test 2>&1 | tee /tmp/smoke.log
           grep -F 'SMOKE TEST OK: combat and repair' /tmp/smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Shader compilation failed' /tmp/smoke.log; then exit 1; fi
       - name: Export Godot web game
         run: |
-          mkdir -p build
-          godot --headless --path . --export-release Web build/index.html
-          test -s build/index.html
-          test -s build/index.wasm
-          test -s build/index.pck
+          mkdir -p game/build
+          godot --headless --path game --export-release Web build/index.html
+          test -s game/build/index.html
+          test -s game/build/index.wasm
+          test -s game/build/index.pck
+      - name: Save compiled web game
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-web-game
+          path: game/build/
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload web build for Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/
+          path: game/build/
   deploy:
     needs: web
     runs-on: ubuntu-latest
