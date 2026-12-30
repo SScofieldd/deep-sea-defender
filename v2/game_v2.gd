@@ -32,6 +32,7 @@ func make_materials() -> void:
 	materials.steel = mat(Color("85979a"),0.72,0.36)
 	materials.black = mat(Color("101a20"),0.15,0.64)
 	skin = mat(Color("865747"),0.0,0.67)
+	skin.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var noise := FastNoiseLite.new()
 	noise.seed = 41
 	noise.frequency = 0.08
@@ -167,9 +168,12 @@ func animate_rig() -> void:
 	for part in moving_parts:
 		var n: Node3D = part.node
 		var u := smoothstep(0.0,1.0,clampf((transform_amount-float(part.delay))/0.52,0.0,1.0))
-		n.position = (part.start as Vector3).lerp(part.end,u)
+		var from_pos: Vector3 = part.start
+		var to_pos: Vector3 = part.end
+		n.position = from_pos.lerp(to_pos,u)
 		n.position.z += sin(u*PI)*0.17
-		n.rotation = (part.rotation as Vector3)*u
+		var to_rotation: Vector3 = part.rotation
+		n.rotation = to_rotation*u
 	for rotor in rotors:
 		rotor.rotation.z = elapsed*(10.0+velocity.length()*2.4)
 
