@@ -6,6 +6,7 @@ on:
     paths:
       - DeepSeaDefender_V1_Pages_Ready.zip
       - .github/workflows/web-build.yml
+      - v2/**
 permissions:
   contents: read
   pages: write
@@ -26,6 +27,9 @@ jobs:
           unzip -q DeepSeaDefender_V1_Pages_Ready.zip -d game
           test -s game/project.godot
           test -s game/scripts/game.gd
+          cp v2/game_v2.gd game/scripts/game_v2.gd
+          cp v2/seabed.gdshader game/shaders/seabed.gdshader
+          sed -i 's@res://scripts/game.gd@res://scripts/game_v2.gd@' game/main.tscn
       - name: Install Godot and matching export templates
         shell: bash
         run: |
@@ -46,6 +50,7 @@ jobs:
           set -o pipefail
           timeout 60 godot --headless --path game -- --smoke-test 2>&1 | tee /tmp/smoke.log
           grep -F 'SMOKE TEST OK: combat and repair' /tmp/smoke.log
+          grep -F 'V2 SMOKE TEST OK: rig, strike and dodge' /tmp/smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Shader compilation failed' /tmp/smoke.log; then exit 1; fi
       - name: Export Godot web game
         run: |
