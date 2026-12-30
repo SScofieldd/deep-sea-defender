@@ -8,6 +8,7 @@ on:
       - .github/workflows/web-build.yml
       - v2/**
       - v3/**
+      - v4/**
 permissions:
   contents: read
   pages: write
@@ -30,8 +31,9 @@ jobs:
           test -s game/scripts/game.gd
           cp v2/game_v2.gd game/scripts/game_v2.gd
           cp v3/game_v3.gd game/scripts/game_v3.gd
+          cp v4/game_v4.gd game/scripts/game_v4.gd
           cp v2/seabed.gdshader game/shaders/seabed.gdshader
-          sed -i 's@res://scripts/game.gd@res://scripts/game_v3.gd@' game/main.tscn
+          sed -i 's@res://scripts/game.gd@res://scripts/game_v4.gd@' game/main.tscn
       - name: Install Godot and matching export templates
         shell: bash
         run: |
@@ -54,6 +56,7 @@ jobs:
           grep -F 'SMOKE TEST OK: combat and repair' /tmp/smoke.log
           grep -F 'V2 SMOKE TEST OK: rig, strike and dodge' /tmp/smoke.log
           grep -F 'V3 SMOKE TEST OK: missile flight, hit, miss, energy and blast' /tmp/smoke.log
+          grep -F 'V4 SMOKE TEST OK: boss phases, engineering assessment and gate transition' /tmp/smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Shader compilation failed' /tmp/smoke.log; then exit 1; fi
       - name: Export Godot web game
         run: |
